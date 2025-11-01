@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { getGroupCompetitions, getCompetitionDetails } from '../../services/womService';
-import { WOM_CLAN_ID } from '../../constants';
+import { getCompetitionData } from '../../services/womService';
 import { WOMCompetitionDetails, WOMParticipant } from '../../types';
 import Spinner from '../Spinner';
+
+// Placeholder for a real competition ID
+const SOTW_COMPETITION_ID = 12238;
 
 const formatMetric = (metric: string): string => {
     return metric.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
@@ -101,20 +103,7 @@ const SOTWLeaderboard: React.FC = () => {
     useEffect(() => {
         const fetchCompetition = async () => {
             try {
-                const competitions = await getGroupCompetitions(WOM_CLAN_ID);
-                if (!competitions || competitions.length === 0) {
-                    throw new Error("No competitions found for this clan.");
-                }
-
-                const now = new Date();
-                const sortedCompetitions = competitions.sort((a, b) => new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime());
-                const currentCompetition = sortedCompetitions.find(c => new Date(c.startsAt) <= now) || sortedCompetitions[0];
-
-                if (!currentCompetition) {
-                     throw new Error("Could not determine the current competition.");
-                }
-
-                const details = await getCompetitionDetails(currentCompetition.id);
+                const details = await getCompetitionData(SOTW_COMPETITION_ID);
                 setCompetition(details);
 
             } catch (err: any) {
