@@ -175,3 +175,14 @@ export interface WOMCompetitionDetails extends WOMCompetition {
     participants: WOMParticipant[];
     participations: WOMParticipant[]; // API can return either
 }
+
+export interface WOMGroupEvent {
+  id: number;
+  groupId: number;
+  name: string;
+  description: string;
+  startsAt: string;
+  endsAt: string;
+  createdAt: string;
+  updatedAt: string;
+}
