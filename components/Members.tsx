@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { getClanMembers } from '../services/womService';
-import { WOM_CLAN_ID } from '../constants';
+import { getClanMembers } from '../services/supabaseService';
 import { WOMMembership } from '../types';
 import Spinner from './Spinner';
 
@@ -43,7 +42,7 @@ const Members: React.FC = () => {
     useEffect(() => {
         const fetchMembers = async () => {
             try {
-                const data = await getClanMembers(WOM_CLAN_ID);
+                const data = await getClanMembers();
                 setMembers(data);
             } catch (err: any) {
                 setError(err.message || "Failed to fetch clan members.");

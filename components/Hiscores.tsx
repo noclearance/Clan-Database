@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { getPlayerProfile } from '../services/womService';
+import { getPlayerProfile } from '../services/supabaseService';
 import { WOMPlayer } from '../types';
 import Spinner from './Spinner';
 

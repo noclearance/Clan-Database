@@ -1,6 +1,7 @@
 import React, { createContext, useState, ReactNode, useEffect, useRef } from 'react';
-import { ClanEvent, Drop, FeedItem } from '../types';
-import { INITIAL_EVENTS, INITIAL_DROPS } from '../constants';
+import { ClanEvent, Drop, FeedItem, WOMGroupEvent } from '../types';
+import { INITIAL_DROPS } from '../constants';
+import { getGroupEvents } from '../services/supabaseService';
 
 // Our simulated logged-in user
 const currentUser = 'RuneScaper99';
@@ -19,8 +20,8 @@ interface AppContextType {
 export const AppContext = createContext<AppContextType>({} as AppContextType);
 
 // Helper to create initial feed items from constants
-const createInitialFeed = (): FeedItem[] => {
-    const eventItems: FeedItem[] = INITIAL_EVENTS.map(event => ({
+const createInitialFeed = (events: ClanEvent[]): FeedItem[] => {
+    const eventItems: FeedItem[] = events.map(event => ({
         type: 'event',
         id: `event-${event.id}`,
         timestamp: new Date(Date.now() - Math.random() * 100000000), // simulate past events
@@ -37,11 +38,34 @@ const createInitialFeed = (): FeedItem[] => {
 }
 
 export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [events, setEvents] = useState<ClanEvent[]>(INITIAL_EVENTS);
+  const [events, setEvents] = useState<ClanEvent[]>([]);
   const [drops, setDrops] = useState<Drop[]>(INITIAL_DROPS);
-  const [feedItems, setFeedItems] = useState<FeedItem[]>(createInitialFeed());
+  const [feedItems, setFeedItems] = useState<FeedItem[]>([]);
   // Fix: In a browser environment, setTimeout returns a number, not a NodeJS.Timeout object.
   const notificationTimers = useRef<Map<number, number>>(new Map());
+
+  useEffect(() => {
+    const fetchEvents = async () => {
+        try {
+            const womEvents: WOMGroupEvent[] = await getGroupEvents();
+            const formattedEvents: ClanEvent[] = womEvents.map(e => ({
+                id: e.id,
+                name: e.name,
+                description: e.description,
+                time: new Date(e.startsAt).toLocaleString(),
+                eventDate: e.startsAt,
+                host: 'Clan Bot', // WOM API doesn't provide a host
+                attendees: [], // WOM API doesn't provide attendees
+            }));
+            setEvents(formattedEvents);
+            setFeedItems(createInitialFeed(formattedEvents));
+        } catch (error) {
+            console.error("Failed to fetch group events:", error);
+            // Optionally, set some error state to show in the UI
+        }
+    };
+    fetchEvents();
+  }, []);
 
   const scheduleNotification = (event: ClanEvent) => {
     if (!event.reminderMinutes) return;
@@ -109,7 +133,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     return () => {
         notificationTimers.current.forEach(clearTimeout);
     };
-  }, []); // Run only once
+  }, [events]);
 
   const addEvent = (eventData: Omit<ClanEvent, 'id' | 'attendees' | 'time'>) => {
     const date = new Date(eventData.eventDate);

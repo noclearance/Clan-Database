@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getCompetitionData } from '../../services/womService';
+import { getCompetitionData } from '../../services/supabaseService';
 import { WOMCompetitionDetails, WOMParticipant } from '../../types';
 import Spinner from '../Spinner';
 
@@ -161,7 +161,7 @@ const SOTWLeaderboard: React.FC = () => {
             {participants.length > 0 ? (
                 <ul className="space-y-3 font-sans">
                     {participants.slice(0, 10).map((participant) => (
-                        <PlayerCard key={participant.player.id} participant={participant} maxGained={maxGained} metricIcon={metricIcon} />
+                        <PlayerCard key={participant.player.id} participant={participant} maxGained={maxGrained} metricIcon={metricIcon} />
                     ))}
                 </ul>
             ) : (

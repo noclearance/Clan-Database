@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getCompetitionData } from '../../services/womService';
+import { getCompetitionData } from '../../services/supabaseService';
 import { WOMCompetitionDetails } from '../../types';
 import Spinner from '../Spinner';
 

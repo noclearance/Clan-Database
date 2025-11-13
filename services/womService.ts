@@ -1,6 +1,6 @@
 import { WOMPlayer, WOMMembership, WOMCompetitionDetails, WOMGroupEvent } from '../types';
 
-const WOM_API_URL = process.env.NEXT_PUBLIC_WOM_API || 'https://api.wiseoldman.net/v2';
+const WOM_API_URL = import.meta.env.VITE_WOM_API || 'https://api.wiseoldman.net/v2';
 
 export const cache = new Map<string, { data: any; timestamp: number }>();
 

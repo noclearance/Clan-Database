@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { getClanMembers } from '../../services/womService';
+import { getClanMembers } from '../../services/supabaseService';
 import { WOMMembership } from '../../types';
-import { WOM_CLAN_ID } from '../../constants';
 import Spinner from '../Spinner';
 
 const ClanSpotlight: React.FC = () => {
@@ -12,7 +11,7 @@ const ClanSpotlight: React.FC = () => {
     useEffect(() => {
         const fetchSpotlightMember = async () => {
             try {
-                const members = await getClanMembers(WOM_CLAN_ID);
+                const members = await getClanMembers();
                 // For this example, let's just pick a random member.
                 // A real implementation might have more complex logic,
                 // like picking the member with the most XP gained this week.
